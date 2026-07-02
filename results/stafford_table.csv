@@ -1,0 +1,5 @@
+Method,Final Accuracy,Peak Accuracy,Convergence Round
+FedAvg,0.8633,0.8642,8
+FedAsync,0.8646,0.8683,3
+SDA-FL,0.8638,0.8683,3
+SDA-FL (beta=1),0.8642,0.8688,3
