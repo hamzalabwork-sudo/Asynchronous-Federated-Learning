@@ -108,7 +108,7 @@ def main(rounds: int = 60) -> None:
         writer = csv.writer(f)
         writer.writerow(["beta"] + [str(b) for b in BETAS] + ["Delta Range"])
         writer.writerow(["beta sweep"] + [f"{a:.4f}" for a in beta_finals] + [f"{max(beta_finals)-min(beta_finals):.4f}"])
-        writer.writerow(["lambda"] + [str(l) for l in LAMBDAS] + ["Delta Range"])
+        writer.writerow(["lambda"] + [str(lam) for lam in LAMBDAS] + ["Delta Range"])
         writer.writerow(["lambda sweep"] + [f"{a:.4f}" for a in lambda_finals] + [f"{max(lambda_finals)-min(lambda_finals):.4f}"])
 
     print("beta sweep final accuracies:", [f"{a:.4f}" for a in beta_finals],
