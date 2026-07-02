@@ -38,6 +38,8 @@ def load_mental_health(
         return _load_from_csv(csv_path, test_frac, seed)
 
     n_samples = samples_per_client * N_CLIENTS
+    # class_sep tuned so a converged logistic-regression model lands near the
+    # paper's reported ~0.89 accuracy on this task.
     X, y = make_classification(
         n_samples=n_samples,
         n_features=N_FEATURES,

@@ -125,12 +125,63 @@ The loaders auto-detect the file and use it instead of the synthetic generator.
   6x). FedAvg is genuinely synchronous — it only aggregates once every
   `max(delay)` rounds and holds its accuracy flat in between, which is what
   produces its staircase convergence curve in `stafford_convergence.png`.
+  The tracked global summary `G` is a plain mean over each client's latest
+  known summary (Eq. 17), not an EMA over whichever client happens to arrive
+  most often — an earlier arrival-frequency-weighted version silently biased
+  `G` toward the fastest device and made every device look artificially
+  "relevant."
 - **FedAsync baseline in the Byzantine experiment:** HCRL has no stragglers,
   so every update has `Delta=0` and FedAsync's staleness weight is `1` for
   everyone — it degenerates to an equally-weighted average with zero
-  Byzantine defense, which is exactly its Table VI classification.
+  Byzantine defense, which is exactly its Table VI classification. (An
+  earlier version applied Eq. 5 sequentially, one client at a time, within
+  each round; a single gradient-reversal client processed early in that
+  order could swing the shared model far enough that accuracy bounced
+  non-monotonically with attack strength. Batching to one equally-weighted
+  average per round fixed that.)
+- **Label-flipping attack:** implemented as collapsing every label to one
+  fixed target class, not a symmetric permutation (e.g. class `i` <->
+  `C-1-i`). Under the near-IID HCRL partition, a symmetric flip of an
+  already-near-uniform label distribution produces another near-uniform
+  distribution, so it was statistically invisible to the class-histogram
+  summary component and never got detected.
+- **Isolation Forest reference pool:** every round, Phase 1 scores *all*
+  clients' summaries together, including ones currently serving out a ban.
+  An earlier version excluded already-banned clients from the scoring pool,
+  which shrinks the "normal" reference population every time someone gets
+  flagged and can snowball into flagging progressively more honest clients
+  each round.
+- **Communication-cost chart (`mh_communication.png`):** reconstructs
+  Theorem III.10 using the paper's *own* reported constants (68-byte
+  summary, 2 MB model, 10 clients — see `COMM_*` constants at the top of
+  `experiments/run_mental_health.py`), not the actual size of this repo's
+  small logistic-regression model or its dynamically-computed summary
+  vector (which are dataset-dependent and much smaller). This was a
+  deliberate choice to reproduce the paper's reported 20.0 MB -> 14.1 MB
+  headline number directly, rather than an oversight — but it means this one
+  chart is a plug-in-the-paper's-numbers calculation, not a measurement of
+  this codebase's own model.
+- **"Convergence Round" column (Table III CSVs):** the round index at which
+  a 3-round rolling average of test accuracy first reaches 99% of its final
+  value (`sdafl/simulation.py:convergence_round`). It's a proxy for the
+  paper's own (unspecified) convergence criterion, not a literal
+  reimplementation of theirs.
 - **Detection rate can be low even when accuracy stays high:** this matches
   the paper's own reported numbers (0%/5.6%/3.8% detection at 10/20/30%
   Byzantine). Phase 2's relevance downweighting, not perfect Phase-1
   detection, does most of the defensive work — an undetected but
   low-relevance malicious update just doesn't move the aggregate much.
+
+## Notes on the paper itself
+
+A couple of things worth flagging from reading the paper closely, independent
+of this reproduction:
+
+- Sections II-D and II-E ("Summary and Research Gap") are verbatim
+  duplicates — looks like a leftover editing artifact in the manuscript.
+- The paper states the Phase-1 summary is "approximately 68 bytes" (17
+  floats) for the Mental-Health dataset, but its own Statistical Moment
+  Summary definition (`{mu_i, sigma_i^2, h_i}`: per-feature mean + variance +
+  class histogram) on 11 features / 3 classes works out to 11+11+3 = 25
+  values, not 17. Not fatal, but the two numbers in the paper don't
+  reconcile with each other.
