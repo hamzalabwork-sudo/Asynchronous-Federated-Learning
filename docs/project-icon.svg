@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title">
+  <title id="title">Summary-Driven Asynchronous Federated Learning for IoT</title>
+  <rect width="128" height="128" rx="28" fill="#34356C"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M28 73a37 37 0 0 0 69 9M100 55a37 37 0 0 0-69-9" stroke="white" stroke-width="7" />
+    <path d="M84 46l17 11 4-20M44 82L27 71l-4 20" stroke="#88DBFF" stroke-width="6" />
+    <circle cx="64" cy="64" r="10" fill="white"/>
+  </g>
+</svg>
